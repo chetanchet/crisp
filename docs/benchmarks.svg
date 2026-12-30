@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" width="1000" height="320">
+  <rect width="1000" height="320" rx="14" fill="#FAF9F6" stroke="#DEDBD4" stroke-width="1.5"/>
+
+  <text x="36" y="42" font-family="Liberation Sans, Arial, sans-serif" font-size="18" font-weight="700" fill="#181B1F">Footprint &amp; Memory Comparison</text>
+  <text x="36" y="64" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#5B626B">Lower is better · Crisp measured directly on Linux x86_64 (cargo build --release, stripped, smaps_rollup PSS)</text>
+
+  <!-- Left chart: Binary / Install Size (log-friendly visual scale) -->
+  <g transform="translate(36, 98)">
+    <text x="0" y="0" font-family="Liberation Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#181B1F">Installed Size (Binary / Package)</text>
+
+    <g transform="translate(0, 24)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#1D4ED8">Crisp 0.1.0</text>
+      <rect x="148" y="4" width="12" height="22" rx="4" fill="#1D4ED8"/>
+      <text x="168" y="19" font-family="Liberation Mono, monospace" font-size="12" font-weight="700" fill="#1D4ED8">0.67 MB (687 KB)</text>
+    </g>
+
+    <g transform="translate(0, 62)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#4B5563">SumatraPDF / lightweight</text>
+      <rect x="148" y="4" width="52" height="22" rx="4" fill="#94A3B8"/>
+      <text x="208" y="19" font-family="Liberation Mono, monospace" font-size="12" fill="#4B5563">~15 MB</text>
+    </g>
+
+    <g transform="translate(0, 100)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#4B5563">Electron Doc Viewer</text>
+      <rect x="148" y="4" width="164" height="22" rx="4" fill="#CBD5E1"/>
+      <text x="320" y="19" font-family="Liberation Mono, monospace" font-size="12" fill="#4B5563">~240 MB</text>
+    </g>
+
+    <g transform="translate(0, 138)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#4B5563">Full Office Suite</text>
+      <rect x="148" y="4" width="268" height="22" rx="4" fill="#E2E8F0"/>
+      <text x="424" y="19" font-family="Liberation Mono, monospace" font-size="12" fill="#4B5563">~780+ MB</text>
+    </g>
+  </g>
+
+  <!-- Vertical divider -->
+  <line x1="510" y1="92" x2="510" y2="278" stroke="#E4E2DC" stroke-width="1.2"/>
+
+  <!-- Right chart: Idle Memory -->
+  <g transform="translate(538, 98)">
+    <text x="0" y="0" font-family="Liberation Sans, Arial, sans-serif" font-size="13" font-weight="700" fill="#181B1F">Memory Usage (PDF Open)</text>
+
+    <g transform="translate(0, 24)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#047857">Crisp 0.1.0</text>
+      <rect x="136" y="4" width="14" height="22" rx="4" fill="#047857"/>
+      <text x="158" y="19" font-family="Liberation Mono, monospace" font-size="12" font-weight="700" fill="#047857">3.86 MB PSS (4.86 RSS)</text>
+    </g>
+
+    <g transform="translate(0, 62)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#4B5563">Native PDF Reader</text>
+      <rect x="136" y="4" width="76" height="22" rx="4" fill="#94A3B8"/>
+      <text x="220" y="19" font-family="Liberation Mono, monospace" font-size="12" fill="#4B5563">~65 MB</text>
+    </g>
+
+    <g transform="translate(0, 100)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#4B5563">Full Office Suite</text>
+      <rect x="136" y="4" width="184" height="22" rx="4" fill="#CBD5E1"/>
+      <text x="328" y="19" font-family="Liberation Mono, monospace" font-size="12" fill="#4B5563">~240 MB</text>
+    </g>
+
+    <g transform="translate(0, 138)">
+      <text x="0" y="18" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#4B5563">Electron / WebView</text>
+      <rect x="136" y="4" width="248" height="22" rx="4" fill="#E2E8F0"/>
+      <text x="392" y="19" font-family="Liberation Mono, monospace" font-size="12" fill="#4B5563">~310+ MB</text>
+    </g>
+  </g>
+
+  <text x="36" y="298" font-family="Liberation Sans, Arial, sans-serif" font-size="11" fill="#888F98">Note: Bar lengths use a compressed perceptual scale so Crisp remains visible alongside 500x larger suites. Competitor figures are typical ballpark Linux/desktop install &amp; RSS footprints.</text>
+</svg>

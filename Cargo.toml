@@ -1,0 +1,21 @@
+[package]
+name = "crisp"
+version = "0.1.0"
+edition = "2021"
+description = "Ultra-lightweight pure-Rust universal document viewer for Microsoft 365 and PDF formats."
+license = "MIT"
+readme = "README.md"
+
+[[bin]]
+name = "crisp"
+path = "src/main.rs"
+
+[dependencies]
+# Zero crates.io dependencies — pure Rust std + system X11/Xft/fontconfig/zlib FFI.
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

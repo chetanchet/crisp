@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crisp — Every Microsoft 365 &amp; PDF document, opened in a millisecond</title>
+  <meta name="description" content="Crisp is a 687 KB pure-Rust universal document viewer for Microsoft 365 formats (PDF, DOCX, DOC, XLSX, XLS, PPTX, PPT, MSG, EML, RTF, ODF) with zero crates.io dependencies and 3.86 MB RAM." />
+  <meta property="og:title" content="Crisp — Ultra-light Universal Document Viewer in Rust" />
+  <meta property="og:description" content="Open PDF, Word, Excel, PowerPoint, Outlook, ODF, and RTF in a 687 KB native binary. Zero crates.io dependencies. 0.0% idle CPU." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F3EF;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --ink: #15181C;
+      --ink-2: #4A515B;
+      --ink-3: #7A828C;
+      --line: #DFDDD6;
+      --line-soft: #EAE8E2;
+      --accent: #1D4ED8;
+      --accent-soft: #EBF1FD;
+      --pdf: #B91C1C;
+      --word: #1D4ED8;
+      --excel: #047857;
+      --ppt: #C2410C;
+      --mail: #0F766E;
+      --visio: #4338CA;
+      --radius: 14px;
+      --shadow-sm: 0 1px 2px rgba(21, 24, 28, 0.05);
+      --shadow-lg: 0 24px 60px rgba(21, 24, 28, 0.11), 0 4px 12px rgba(21, 24, 28, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 243, 239, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .nav {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .brand svg { width: 22px; height: 24px; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.18s ease;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover { background: #262B32; box-shadow: 0 6px 18px rgba(21,24,28,0.16); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-secondary:hover { background: var(--surface-soft); border-color: #CFCBC2; }
+    .btn-sm { padding: 7px 14px; font-size: 13px; border-radius: 7px; }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 56px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(50px, 7.6vw, 84px);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      max-width: 900px;
+      margin: 0 auto 22px;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero p.lead {
+      font-size: clamp(17px, 2vw, 20px);
+      color: var(--ink-2);
+      max-width: 660px;
+      margin: 0 auto 34px;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    /* Key metric strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      max-width: 860px;
+      margin: 0 auto 60px;
+    }
+    .metric-cell {
+      background: var(--surface);
+      padding: 20px 18px;
+      text-align: center;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .metric-lbl {
+      font-size: 12px;
+      color: var(--ink-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* Interactive Screenshot Stage */
+    .showcase {
+      margin-bottom: 96px;
+    }
+    .mode-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-2);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mode-tab:hover { background: var(--surface); color: var(--ink); }
+    .mode-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .stage-frame {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: var(--shadow-lg);
+    }
+    .stage-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 9px;
+      border: 1px solid var(--line-soft);
+      transition: opacity 0.2s ease;
+    }
+    .stage-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 10px 4px;
+      font-size: 13px;
+      color: var(--ink-2);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stage-caption code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: var(--bg);
+      padding: 3px 8px;
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 72px 0;
+      border-top: 1px solid var(--line);
+    }
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 44px;
+    }
+    .section-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(34px, 4.4vw, 48px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-head p {
+      font-size: 16px;
+      color: var(--ink-2);
+    }
+
+    /* Format grid */
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .fmt-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .fmt-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(21,24,28,0.07);
+    }
+    .fmt-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 5px;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+    .fmt-card h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: -0.01em;
+    }
+    .fmt-exts {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-bottom: 10px;
+    }
+    .fmt-card p {
+      font-size: 13.5px;
+      color: var(--ink-3);
+      line-height: 1.5;
+    }
+
+    /* Benchmark table + chart */
+    .bench-chart {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .bench-chart img { width: 100%; display: block; }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 13px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      background: var(--surface-soft);
+    }
+    td.num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+    td.win {
+      color: var(--excel);
+      font-weight: 600;
+    }
+
+    /* Quick Start Terminal */
+    .terminal {
+      background: #12161C;
+      color: #E2E8F0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+    }
+    .term-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 18px;
+      background: #1A2029;
+      border-bottom: 1px solid #262E3A;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    .copy-btn {
+      background: #27303E;
+      border: 1px solid #354052;
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; }
+    .terminal pre {
+      padding: 22px 24px;
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+    .cm { color: #64748B; }
+    .kw { color: #60A5FA; }
+    .st { color: #34D399; }
+
+    /* Two-column quickstart + shortcuts */
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .shortcut-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .shortcut-card h3 { font-size: 16px; margin-bottom: 14px; }
+    .sc-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13.5px;
+    }
+    .sc-row:last-child { border-bottom: none; }
+    kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 2px 7px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 36px 0 48px;
+      color: var(--ink-3);
+      font-size: 13.5px;
+    }
+    .foot-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    footer a { color: var(--ink-2); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .format-grid { grid-template-columns: repeat(2, 1fr); }
+      .split { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .nav-links a.hide-sm { display: none; }
+      .format-grid { grid-template-columns: 1fr; }
+      .hero { padding: 56px 0 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <svg viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="20" height="24" rx="3" fill="#1D4ED8"/>
+          <path d="M13 0L20 7H13V0Z" fill="#F4F3EF"/>
+          <line x1="4" y1="12" x2="16" y2="12" stroke="#F4F3EF" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="4" y1="16" x2="13" y2="16" stroke="#F4F3EF" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        Crisp
+      </a>
+      <nav class="nav-links">
+        <a href="#formats" class="hide-sm">Formats</a>
+        <a href="#benchmarks" class="hide-sm">Benchmarks</a>
+        <a href="#start" class="hide-sm">Quick Start</a>
+        <a href="https://github.com/chetanchet/crisp" class="btn btn-primary btn-sm">View on GitHub →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Every Office &amp; PDF file,<br/>opened in a <em>millisecond.</em></h1>
+        <p class="lead">
+          Crisp is a native, pure-Rust document viewer built for the entire Microsoft 365 suite and PDF. Zero crates.io dependencies. No Electron. No LibreOffice subprocesses. Just one 687 KB binary.
+        </p>
+        <div class="cta-row">
+          <a href="#start" class="btn btn-primary">Build from Source</a>
+          <a href="https://github.com/chetanchet/crisp" class="btn btn-secondary">GitHub Repository</a>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-cell">
+            <div class="metric-val">687 KB</div>
+            <div class="metric-lbl">Stripped Binary</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">3.86 MB</div>
+            <div class="metric-lbl">Idle PSS (PDF Open)</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">9.1 ms</div>
+            <div class="metric-lbl">19 Formats Parsed</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">0</div>
+            <div class="metric-lbl">crates.io Deps</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase">
+      <div class="container">
+        <div class="mode-tabs" role="tablist" aria-label="Crisp viewer modes">
+          <button class="mode-tab active" data-img="crisp-pdf-light.png" data-caption="Native PDF 1.0–2.0 renderer with vector paths, FlateDecode, ToUnicode CMap, and live thumbnail previews." data-cmd="crisp Q4_Executive_Brief.pdf">
+            <span class="dot" style="background: var(--pdf)"></span>PDF Light
+          </button>
+          <button class="mode-tab" data-img="crisp-pdf-dark.png" data-caption="One-click warm charcoal dark mode (Ctrl+D) with crisp contrast across every tab and sidebar." data-cmd="crisp --dark Q4_Executive_Brief.pdf">
+            <span class="dot" style="background: #334155"></span>PDF Dark
+          </button>
+          <button class="mode-tab" data-img="crisp-xlsx.png" data-caption="Multi-sheet Excel (.xlsx / .xls / .ods / .csv) with sticky headers, formulas, and currency/percent formatting." data-cmd="crisp Financial_Model.xlsx">
+            <span class="dot" style="background: var(--excel)"></span>Excel (.xlsx)
+          </button>
+          <button class="mode-tab" data-img="crisp-pptx.png" data-caption="Widescreen PowerPoint (.pptx / .ppt / .odp) stage with vector shapes, theme colors, thumbnails, and speaker notes." data-cmd="crisp Product_Launch.pptx">
+            <span class="dot" style="background: var(--ppt)"></span>PowerPoint (.pptx)
+          </button>
+          <button class="mode-tab" data-img="crisp-docx.png" data-caption="Word (.docx / .doc / .rtf / .odt) with editorial typography, proportional tables, outline sidebar, and embedded PNG charts." data-cmd="crisp Architecture_Spec.docx">
+            <span class="dot" style="background: var(--word)"></span>Word (.docx)
+          </button>
+          <button class="mode-tab" data-img="crisp-welcome.png" data-caption="Zero-clutter welcome screen ready to open any Microsoft 365, OpenDocument, Outlook, or PDF file." data-cmd="crisp">
+            <span class="dot" style="background: var(--accent)"></span>Welcome
+          </button>
+        </div>
+
+        <div class="stage-frame">
+          <img id="preview-img" src="./crisp-pdf-light.png" alt="Crisp rendering a multi-page PDF document natively on X11/Xft" />
+          <div class="stage-caption">
+            <span id="preview-caption">Native PDF 1.0–2.0 renderer with vector paths, FlateDecode, ToUnicode CMap, and live thumbnail previews.</span>
+            <code id="preview-cmd">crisp Q4_Executive_Brief.pdf</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="formats">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Universal Coverage</div>
+          <h2>Modern OOXML, legacy binary OLE2, and fixed-layout PDF.</h2>
+          <p>Every parser is written directly in pure Rust with magic-byte sniffing, streaming decompression, and safe bounds checking — no external viewers invoked.</p>
+        </div>
+
+        <div class="format-grid">
+          <article class="fmt-card">
+            <span class="fmt-tag" style="background: var(--pdf)">FIXED LAYOUT</span>
+            <h3>PDF &amp; Microsoft XPS</h3>
+            <div class="fmt-exts">.pdf  .xps  .oxps</div>
+            <p>XRef tables &amp; PDF 1.5+ xref streams, ObjStm, FlateDecode + PNG predictors, ASCII85, ToUnicode CMaps, vector paths, and positioned text.</p>
+          </article>
+
+          <article class="fmt-card">
+            <span class="fmt-tag" style="background: var(--word)">WORD &amp; DOCUMENTS</span>
+            <h3>Modern &amp; Legacy Word</h3>
+            <div class="fmt-exts">.docx  .docm  .dotx  .doc  .rtf  .odt  .epub</div>
+            <p>Full OOXML styles, proportional tables, lists, hyperlinks, headers/footers, embedded PNG/BMP images, plus Word 97–2003 FIB piece tables.</p>
+          </article>
+
+          <article class="fmt-card">
+            <span class="fmt-tag" style="background: var(--excel)">SPREADSHEETS</span>
+            <h3>Excel &amp; Tabular Data</h3>
+            <div class="fmt-exts">.xlsx  .xlsm  .xlsb  .xls  .ods  .csv  .tsv</div>
+            <p>Multi-sheet tabs, shared strings, formulas bar, frozen rows, Excel serial dates, currency/percent formats, and BIFF8 RK/MULRK/SST records.</p>
+          </article>
+
+          <article class="fmt-card">
+            <span class="fmt-tag" style="background: var(--ppt)">PRESENTATIONS</span>
+            <h3>PowerPoint Decks</h3>
+            <div class="fmt-exts">.pptx  .pptm  .ppsx  .ppt  .odp</div>
+            <p>Proportional 16:9 slide stage, theme color resolution, rounded cards, ellipses, tables, embedded media, thumbnail rail, and speaker notes.</p>
+          </article>
+
+          <article class="fmt-card">
+            <span class="fmt-tag" style="background: var(--mail)">OUTLOOK &amp; PIM</span>
+            <h3>Mail, Calendar &amp; Contacts</h3>
+            <div class="fmt-exts">.msg  .eml  .ics  .vcf</div>
+            <p>Native OLE2 MAPI property parsing for Outlook .msg, MIME multipart decoding (base64 &amp; quoted-printable), attachment lists, events, and vCards.</p>
+          </article>
+
+          <article class="fmt-card">
+            <span class="fmt-tag" style="background: var(--visio)">MORE FORMATS</span>
+            <h3>Visio, OneNote, Code &amp; Images</h3>
+            <div class="fmt-exts">.vsdx  .one  .md  .html  .json  .png  .bmp</div>
+            <p>Visio diagram extraction, OneNote fragment &amp; hex inspector, rich Markdown, clean HTML reader, source code, and pure-Rust PNG/BMP/PPM decoding.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Measured Speed</div>
+          <h2>Hundreds of times smaller than office suites.</h2>
+          <p>Built with <code>opt-level = "z"</code>, fat LTO, <code>panic = "abort"</code>, and a <code>poll()</code>-driven X11/Xft event loop that sleeps at exactly 0.0% idle CPU.</p>
+        </div>
+
+        <div class="bench-chart">
+          <img src="./benchmarks.svg" alt="Crisp binary size and memory comparison chart" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sample File</th>
+                <th>Format</th>
+                <th>Size</th>
+                <th>Parse Time</th>
+                <th>Parsed Summary</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Legacy_Ledger.xls</td><td>XLS (BIFF8)</td><td class="num">9.5 KB</td><td class="num win">0.06 ms</td><td>1 sheet · 3 rows</td></tr>
+              <tr><td>Legacy_Memo.doc</td><td>DOC (OLE2)</td><td class="num">13.5 KB</td><td class="num win">0.17 ms</td><td>5 blocks · 29 words</td></tr>
+              <tr><td>Legacy_Deck.ppt</td><td>PPT (OLE2)</td><td class="num">5.5 KB</td><td class="num win">0.27 ms</td><td>2 slides</td></tr>
+              <tr><td>Launch_Email.msg</td><td>MSG (MAPI)</td><td class="num">22.0 KB</td><td class="num win">0.09 ms</td><td>Headers + body</td></tr>
+              <tr><td>Q4_Executive_Brief.pdf</td><td>PDF 1.7</td><td class="num">2.5 KB</td><td class="num win">0.36 ms</td><td>2 pages · 207 words</td></tr>
+              <tr><td>Financial_Model.xlsx</td><td>XLSX</td><td class="num">3.0 KB</td><td class="num win">0.59 ms</td><td>2 sheets · 12 rows</td></tr>
+              <tr><td>Product_Launch.pptx</td><td>PPTX</td><td class="num">3.4 KB</td><td class="num win">0.62 ms</td><td>3 slides · speaker notes</td></tr>
+              <tr><td>Architecture_Spec.docx</td><td>DOCX</td><td class="num">3.0 KB</td><td class="num win">3.89 ms</td><td>11 blocks · embedded PNG</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="start">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Quick Start</div>
+          <h2>Compile in 13 seconds. Run everywhere.</h2>
+          <p>Only standard system libraries are linked: <code>libX11</code>, <code>libXft</code>, <code>libfontconfig</code>, and <code>libz</code>.</p>
+        </div>
+
+        <div class="split">
+          <div class="terminal">
+            <div class="term-bar">
+              <span>bash — build &amp; launch</span>
+              <button class="copy-btn" id="copy-btn">Copy</button>
+            </div>
+            <pre id="code-block"><span class="cm"># Clone and build the 687 KB release binary</span>
+<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git
+<span class="kw">cd</span> crisp
+<span class="kw">cargo build</span> --release
+
+<span class="cm"># Open multiple documents in tabs</span>
+./target/release/crisp report.pdf model.xlsx deck.pptx
+
+<span class="cm"># Headless CLI tools</span>
+./target/release/crisp --inspect report.pdf
+./target/release/crisp --text    memo.doc
+./target/release/crisp --csv     model.xlsx &gt; out.csv
+./target/release/crisp --bench   samples/*</pre>
+          </div>
+
+          <div class="shortcut-card">
+            <h3>Keyboard Shortcuts</h3>
+            <div class="sc-row"><span>Open file prompt</span><kbd>Ctrl + O</kbd></div>
+            <div class="sc-row"><span>Find in document</span><kbd>Ctrl + F</kbd></div>
+            <div class="sc-row"><span>Toggle Light / Dark</span><kbd>Ctrl + D</kbd></div>
+            <div class="sc-row"><span>Toggle sidebar</span><kbd>Ctrl + B</kbd></div>
+            <div class="sc-row"><span>Close active tab</span><kbd>Ctrl + W</kbd></div>
+            <div class="sc-row"><span>Zoom in / out / reset</span><kbd>Ctrl + + / − / 0</kbd></div>
+            <div class="sc-row"><span>Next / prev slide or scroll</span><kbd>↑ ↓ ← →</kbd></div>
+            <div class="sc-row"><span>Quit</span><kbd>Ctrl + Q</kbd></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container foot-inner">
+      <div><strong>Crisp</strong> — Built in pure Rust with zero crates.io dependencies. MIT License.</div>
+      <div>
+        <a href="https://github.com/chetanchet/crisp">GitHub</a> ·
+        <a href="https://github.com/chetanchet/volt">Volt</a> ·
+        <a href="https://github.com/chetanchet/bareweb">bareweb</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.mode-tab');
+    const img = document.getElementById('preview-img');
+    const cap = document.getElementById('preview-caption');
+    const cmd = document.getElementById('preview-cmd');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        img.style.opacity = '0.35';
+        setTimeout(() => {
+          img.src = './' + tab.dataset.img;
+          cap.textContent = tab.dataset.caption;
+          cmd.textContent = tab.dataset.cmd;
+          img.style.opacity = '1';
+        }, 120);
+      });
+    });
+
+    const copyBtn = document.getElementById('copy-btn');
+    copyBtn.addEventListener('click', () => {
+      const raw = document.getElementById('code-block').innerText;
+      navigator.clipboard.writeText(raw).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+      });
+    });
+  </script>
+</body>
+</html>

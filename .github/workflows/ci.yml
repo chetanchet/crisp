@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install X11/Xft/zlib dev libraries
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev xvfb
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Check binary size
+        run: ls -lh target/release/crisp
+
+      - name: Generate samples and verify all parsers
+        run: |
+          python3 tests/generate_samples.py
+          ./target/release/crisp --bench samples/*
+          ./target/release/crisp --text samples/Q4_Executive_Brief.pdf | head -n 5
+          ./target/release/crisp --csv samples/Financial_Model.xlsx | head -n 5
+
+      - name: Verify headless GUI screenshot capture
+        run: xvfb-run -a ./target/release/crisp --capture /tmp/crisp-smoke.png samples/Q4_Executive_Brief.pdf

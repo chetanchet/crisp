@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F1419"/>
+      <stop offset="55%" stop-color="#141B24"/>
+      <stop offset="100%" stop-color="#1A222E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="320" rx="18" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="17.5" fill="none" stroke="#26303D" stroke-width="1.5"/>
+
+  <!-- Subtle stacked document sheets graphic on right -->
+  <g transform="translate(830, 52)" filter="url(#shadow)">
+    <!-- Back sheet: PPTX amber -->
+    <g transform="translate(96, 18) rotate(8)">
+      <rect width="168" height="202" rx="10" fill="#1F2732" stroke="#334155"/>
+      <rect x="18" y="18" width="54" height="18" rx="4" fill="#C2410C"/>
+      <text x="45" y="31" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">PPTX</text>
+      <rect x="18" y="54" width="132" height="10" rx="3" fill="#475569"/>
+      <rect x="18" y="72" width="104" height="7" rx="3" fill="#334155"/>
+      <rect x="18" y="96" width="62" height="44" rx="5" fill="#2A3442"/>
+      <rect x="88" y="96" width="62" height="44" rx="5" fill="#2A3442"/>
+    </g>
+    <!-- Middle sheet: XLSX emerald -->
+    <g transform="translate(46, 8) rotate(-3)">
+      <rect width="174" height="208" rx="10" fill="#212936" stroke="#364252"/>
+      <rect x="18" y="18" width="54" height="18" rx="4" fill="#047857"/>
+      <text x="45" y="31" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">XLSX</text>
+      <g fill="none" stroke="#334155" stroke-width="1">
+        <rect x="18" y="52" width="138" height="122" rx="3"/>
+        <line x1="18" y1="76" x2="156" y2="76"/>
+        <line x1="18" y1="100" x2="156" y2="100"/>
+        <line x1="18" y1="124" x2="156" y2="124"/>
+        <line x1="18" y1="148" x2="156" y2="148"/>
+        <line x1="68" y1="52" x2="68" y2="174"/>
+        <line x1="112" y1="52" x2="112" y2="174"/>
+      </g>
+      <rect x="19" y="53" width="136" height="22" fill="#047857" opacity="0.28"/>
+    </g>
+    <!-- Front crisp paper sheet: PDF + DOCX -->
+    <g transform="translate(0, 14)">
+      <rect width="186" height="218" rx="10" fill="#FAF9F6" stroke="#E2E0D9"/>
+      <path d="M148 0 L186 38 L148 38 Z" fill="#E5E3DC"/>
+      <rect x="20" y="20" width="46" height="18" rx="4" fill="#B91C1C"/>
+      <text x="43" y="33" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">PDF</text>
+      <rect x="72" y="20" width="54" height="18" rx="4" fill="#1D4ED8"/>
+      <text x="99" y="33" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">DOCX</text>
+      <rect x="20" y="56" width="146" height="12" rx="3" fill="#181B1F"/>
+      <rect x="20" y="76" width="122" height="7" rx="3" fill="#94A3B8"/>
+      <rect x="20" y="90" width="142" height="7" rx="3" fill="#CBD5E1"/>
+      <rect x="20" y="104" width="110" height="7" rx="3" fill="#CBD5E1"/>
+      <rect x="20" y="128" width="146" height="3" fill="#1D4ED8"/>
+      <rect x="20" y="144" width="66" height="48" rx="4" fill="#EFF3FA" stroke="#D1DCF0"/>
+      <rect x="96" y="144" width="70" height="10" rx="2" fill="#E2E8F0"/>
+      <rect x="96" y="160" width="56" height="8" rx="2" fill="#E2E8F0"/>
+      <rect x="96" y="174" width="64" height="8" rx="2" fill="#E2E8F0"/>
+    </g>
+  </g>
+
+  <!-- Left brand & copy -->
+  <g transform="translate(68, 66)">
+    <!-- Folded-sheet logo mark -->
+    <rect x="0" y="0" width="44" height="50" rx="6" fill="url(#accent)"/>
+    <path d="M29 0 L44 15 L29 15 Z" fill="#0F1419"/>
+    <line x1="9" y1="25" x2="35" y2="25" stroke="#0F1419" stroke-width="3" stroke-linecap="round"/>
+    <line x1="9" y1="34" x2="29" y2="34" stroke="#0F1419" stroke-width="3" stroke-linecap="round"/>
+
+    <text x="60" y="39" font-family="Liberation Sans, Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.2" fill="#F8FAFC">Crisp</text>
+
+    <text x="2" y="92" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="500" fill="#E2E8F0">Every Microsoft 365 &amp; PDF document.</text>
+    <text x="2" y="122" font-family="Liberation Sans, Arial, sans-serif" font-size="22" font-weight="500" fill="#94A3B8">Opened in a millisecond — pure Rust.</text>
+
+    <!-- Stat chips -->
+    <g transform="translate(0, 152)">
+      <rect x="0" y="0" width="128" height="34" rx="8" fill="#1E293B" stroke="#334155"/>
+      <text x="64" y="21" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="13" font-weight="700" fill="#34D399">687 KB bin</text>
+
+      <rect x="140" y="0" width="142" height="34" rx="8" fill="#1E293B" stroke="#334155"/>
+      <text x="211" y="21" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="13" font-weight="700" fill="#60A5FA">0 crates.io deps</text>
+
+      <rect x="294" y="0" width="132" height="34" rx="8" fill="#1E293B" stroke="#334155"/>
+      <text x="360" y="21" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="13" font-weight="700" fill="#FBBF24">25+ formats</text>
+
+      <rect x="438" y="0" width="126" height="34" rx="8" fill="#1E293B" stroke="#334155"/>
+      <text x="501" y="21" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="13" font-weight="700" fill="#F8FAFC">0.0% idle</text>
+    </g>
+  </g>
+</svg>
