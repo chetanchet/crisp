@@ -20,7 +20,7 @@
   <a href="#screenshots"><strong>Screenshots</strong></a> ·
   <a href="#supported-formats"><strong>Formats</strong></a> ·
   <a href="#benchmarks"><strong>Benchmarks</strong></a> ·
-  <a href="#build--usage"><strong>Build &amp; Usage</strong></a>
+  <a href="#installation--build"><strong>Install &amp; Usage</strong></a>
 </p>
 
 ---
@@ -114,24 +114,178 @@ Measured directly on Linux x86_64 (`cargo build --release` with `opt-level = "z"
 
 ---
 
-## Build & Usage
+## Installation & Build
 
-### Prerequisites (Linux)
+Crisp uses a native **X11/Xft** GUI and zero `crates.io` dependencies — only standard system libraries (`libX11`, `libXft`, `libfontconfig`, and `zlib`) are required.
+
+| Platform | Architecture | Method | Status |
+| --- | --- | --- | --- |
+| **Linux** | `x86_64` · `aarch64` (ARM64) | Native binary (`cargo build --release`) | Supported |
+| **macOS** | `x86_64` (Intel) · `arm64` (Apple Silicon) | Native binary + XQuartz (`brew install --cask xquartz`) | Supported |
+| **Windows** | `x86_64` · `ARM64` | WSL2 + Ubuntu (WSLg displays native GUI windows) | Supported |
+
+---
+
+### Linux (`x86_64` & `ARM64 / aarch64`)
+
+#### 1. Install build tools & system libraries
 
 ```bash
-# Debian / Ubuntu
-sudo apt-get install build-essential libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev
+# Debian / Ubuntu (x86_64 & arm64)
+sudo apt-get update
+sudo apt-get install -y build-essential curl git libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev
+
+# Fedora / RHEL (x86_64 & aarch64)
+sudo dnf groupinstall -y "Development Tools"
+sudo dnf install -y git libX11-devel libXft-devel fontconfig-devel zlib-devel
+
+# Arch Linux (x86_64 & aarch64)
+sudo pacman -S --needed base-devel git libx11 libxft fontconfig zlib
+
+# Alpine Linux (x86_64 & aarch64)
+sudo apk add build-base git libx11-dev libxft-dev fontconfig-dev zlib-dev
 ```
 
-### Build
+#### 2. Install Rust (if not already installed)
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source "$HOME/.cargo/env"
+```
+
+#### 3. Clone, build & install Crisp
 
 ```bash
 git clone https://github.com/chetanchet/crisp.git
 cd crisp
+
+# Native build (auto-targets x86_64 or aarch64)
 cargo build --release
+
+# Install onto your PATH
+sudo install -m 755 target/release/crisp /usr/local/bin/crisp
+# (or without sudo: install -Dm755 target/release/crisp ~/.local/bin/crisp)
+
+crisp --version
 ```
 
-The stripped binary is placed at `./target/release/crisp` (**687 KB**).
+<details>
+<summary><strong>Explicit target / cross-compilation flags (Linux x86_64 ↔ ARM64)</strong></summary>
+
+```bash
+# Linux x86_64
+rustup target add x86_64-unknown-linux-gnu
+cargo build --release --target x86_64-unknown-linux-gnu
+# Output: target/x86_64-unknown-linux-gnu/release/crisp
+
+# Linux ARM64 (Apple Silicon VM, Raspberry Pi OS 64-bit, AWS Graviton, etc.)
+rustup target add aarch64-unknown-linux-gnu
+cargo build --release --target aarch64-unknown-linux-gnu
+# Output: target/aarch64-unknown-linux-gnu/release/crisp
+```
+
+> When cross-compiling from x86_64 to ARM64 (or vice versa), install the matching cross-linker (e.g., `gcc-aarch64-linux-gnu`) and multiarch `-dev` packages (`libx11-dev:arm64`, `libxft-dev:arm64`, `libfontconfig1-dev:arm64`, `zlib1g-dev:arm64`), and set `CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc`.
+</details>
+
+---
+
+### macOS (`x86_64` Intel & `ARM64` Apple Silicon)
+
+Crisp links directly against XQuartz (`/opt/X11/lib`) and Homebrew libraries (`/opt/homebrew/lib` on Apple Silicon, `/usr/local/lib` on Intel). `build.rs` selects the correct Homebrew prefix automatically.
+
+#### 1. Install Xcode tools, XQuartz & dependencies
+
+```bash
+# Xcode Command Line Tools
+xcode-select --install
+
+# Install XQuartz (provides libX11, libXft & the X11 server on macOS) and font libraries
+brew install --cask xquartz
+brew install fontconfig freetype
+
+# Log out and log back in once so XQuartz sets $DISPLAY automatically
+```
+
+#### 2. Install Rust (if not already installed)
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source "$HOME/.cargo/env"
+```
+
+#### 3. Clone, build & install Crisp
+
+```bash
+git clone https://github.com/chetanchet/crisp.git
+cd crisp
+
+# Apple Silicon (M1 / M2 / M3 / M4 — arm64)
+rustup target add aarch64-apple-darwin
+cargo build --release --target aarch64-apple-darwin
+sudo install -m 755 target/aarch64-apple-darwin/release/crisp /usr/local/bin/crisp
+
+# Intel Mac (x86_64)
+rustup target add x86_64-apple-darwin
+cargo build --release --target x86_64-apple-darwin
+sudo install -m 755 target/x86_64-apple-darwin/release/crisp /usr/local/bin/crisp
+```
+
+> **Launching on macOS:** Start XQuartz once (`open -a XQuartz`), then run `crisp report.pdf` from your terminal. If `$DISPLAY` is unset, run `export DISPLAY=:0` first.
+
+---
+
+### Windows (`x86_64` & `ARM64`)
+
+Because Crisp's native GUI renders via X11/Xft and Unix `poll()`, the recommended way to run Crisp on Windows **x64** and **Windows on ARM64** is inside **WSL2 with Ubuntu**. **WSLg** (built into Windows 11 and modern Windows 10) renders Crisp's X11 window natively on your Windows desktop with no extra X server needed.
+
+#### 1. Install WSL2 + Ubuntu (PowerShell as Administrator)
+
+```powershell
+# Works on both Windows x64 and Windows on ARM64
+wsl --install -d Ubuntu
+# Restart Windows if prompted, then open "Ubuntu" from the Start menu
+```
+
+#### 2. Inside Ubuntu (WSL2) — install deps, Rust & build Crisp
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential curl git libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev
+
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source "$HOME/.cargo/env"
+
+git clone https://github.com/chetanchet/crisp.git
+cd crisp
+
+# Automatically builds for x86_64 on Intel/AMD PCs, or aarch64 on Snapdragon/ARM PCs
+cargo build --release
+sudo install -m 755 target/release/crisp /usr/local/bin/crisp
+```
+
+#### 3. Open files directly from Windows PowerShell (optional)
+
+Add this helper function to your PowerShell `$PROFILE` so you can run `crisp C:\path\to\file.pdf` from anywhere on Windows:
+
+```powershell
+function crisp {
+  $mapped = $args | ForEach-Object {
+    if (Test-Path $_) {
+      $full = (Resolve-Path $_).Path
+      wsl wslpath -u "$full"
+    } else { $_ }
+  }
+  wsl crisp @mapped
+}
+```
+
+> **Windows tip:** If you don't see a window inside WSL2, run `wsl --update` in PowerShell to ensure WSLg is enabled and up to date.
+
+---
+
+## Usage
+
+The stripped binary is placed at `./target/release/crisp` (**687 KB** on Linux x86_64).
 
 ### GUI Mode
 

@@ -420,6 +420,59 @@
     .kw { color: #60A5FA; }
     .st { color: #34D399; }
 
+    /* OS + Arch Install Selector */
+    .install-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .os-tabs, .arch-tabs {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .os-tab, .arch-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .os-tab:hover, .arch-tab:hover { color: var(--ink); }
+    .os-tab.active, .arch-tab.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+    .arch-tab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    .install-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .install-note code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
     /* Two-column quickstart + shortcuts */
     .split {
       display: grid;
@@ -663,30 +716,33 @@
     <section class="block" id="start">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">Quick Start</div>
-          <h2>Compile in 13 seconds. Run everywhere.</h2>
-          <p>Only standard system libraries are linked: <code>libX11</code>, <code>libXft</code>, <code>libfontconfig</code>, and <code>libz</code>.</p>
+          <div class="section-kicker">Install &amp; Quick Start</div>
+          <h2>Runs on Linux, macOS &amp; Windows.</h2>
+          <p>Choose your OS and architecture below. Only standard system libraries are linked: <code>libX11</code>, <code>libXft</code>, <code>libfontconfig</code>, and <code>libz</code>.</p>
         </div>
 
         <div class="split">
-          <div class="terminal">
-            <div class="term-bar">
-              <span>bash — build &amp; launch</span>
-              <button class="copy-btn" id="copy-btn">Copy</button>
+          <div>
+            <div class="install-controls">
+              <div class="os-tabs" role="tablist" aria-label="Operating system">
+                <button class="os-tab active" data-os="linux">Linux</button>
+                <button class="os-tab" data-os="macos">macOS</button>
+                <button class="os-tab" data-os="windows">Windows (WSL2)</button>
+              </div>
+              <div class="arch-tabs" role="tablist" aria-label="CPU architecture">
+                <button class="arch-tab active" data-arch="x86_64">x86_64</button>
+                <button class="arch-tab" data-arch="arm64">ARM64</button>
+              </div>
             </div>
-            <pre id="code-block"><span class="cm"># Clone and build the 687 KB release binary</span>
-<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git
-<span class="kw">cd</span> crisp
-<span class="kw">cargo build</span> --release
 
-<span class="cm"># Open multiple documents in tabs</span>
-./target/release/crisp report.pdf model.xlsx deck.pptx
-
-<span class="cm"># Headless CLI tools</span>
-./target/release/crisp --inspect report.pdf
-./target/release/crisp --text    memo.doc
-./target/release/crisp --csv     model.xlsx &gt; out.csv
-./target/release/crisp --bench   samples/*</pre>
+            <div class="terminal">
+              <div class="term-bar">
+                <span id="term-title">bash — Linux x86_64</span>
+                <button class="copy-btn" id="copy-btn">Copy</button>
+              </div>
+              <pre id="code-block"></pre>
+            </div>
+            <p class="install-note" id="install-note"></p>
           </div>
 
           <div class="shortcut-card">
@@ -736,9 +792,173 @@
       });
     });
 
+    const installRecipes = {
+      linux: {
+        x86_64: {
+          title: 'bash — Linux x86_64',
+          note: 'Fedora: <code>dnf install libX11-devel libXft-devel fontconfig-devel zlib-devel</code> · Arch: <code>pacman -S libx11 libxft fontconfig zlib</code> · Alpine: <code>apk add libx11-dev libxft-dev fontconfig-dev zlib-dev</code>.',
+          code: `<span class="cm"># 1. Install build tools &amp; X11/Xft/zlib libraries (Debian/Ubuntu)</span>
+<span class="kw">sudo apt-get update</span>
+<span class="kw">sudo apt-get install</span> -y build-essential curl git libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev
+
+<span class="cm"># 2. Install Rust (if needed)</span>
+<span class="kw">curl</span> --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+<span class="kw">source</span> "$HOME/.cargo/env"
+
+<span class="cm"># 3. Clone, build (687 KB stripped) &amp; install</span>
+<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git &amp;&amp; <span class="kw">cd</span> crisp
+<span class="kw">rustup target add</span> x86_64-unknown-linux-gnu
+<span class="kw">cargo build</span> --release --target x86_64-unknown-linux-gnu
+<span class="kw">sudo install</span> -m 755 target/x86_64-unknown-linux-gnu/release/crisp /usr/local/bin/crisp
+
+<span class="cm"># 4. Open any Office or PDF document</span>
+<span class="st">crisp</span> report.pdf model.xlsx deck.pptx`
+        },
+        arm64: {
+          title: 'bash — Linux ARM64 (aarch64)',
+          note: 'Works natively on Raspberry Pi OS 64-bit, AWS Graviton, Asahi Linux, and Apple Silicon Linux VMs. For cross-compiling from x86_64, install <code>gcc-aarch64-linux-gnu</code> and <code>:arm64</code> dev libraries.',
+          code: `<span class="cm"># 1. Install build tools &amp; X11/Xft/zlib libraries (Debian/Ubuntu ARM64)</span>
+<span class="kw">sudo apt-get update</span>
+<span class="kw">sudo apt-get install</span> -y build-essential curl git libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev
+
+<span class="cm"># 2. Install Rust (if needed)</span>
+<span class="kw">curl</span> --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+<span class="kw">source</span> "$HOME/.cargo/env"
+
+<span class="cm"># 3. Clone, build for aarch64 &amp; install</span>
+<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git &amp;&amp; <span class="kw">cd</span> crisp
+<span class="kw">rustup target add</span> aarch64-unknown-linux-gnu
+<span class="kw">cargo build</span> --release --target aarch64-unknown-linux-gnu
+<span class="kw">sudo install</span> -m 755 target/aarch64-unknown-linux-gnu/release/crisp /usr/local/bin/crisp
+
+<span class="cm"># 4. Open any Office or PDF document</span>
+<span class="st">crisp</span> report.pdf model.xlsx deck.pptx`
+        }
+      },
+      macos: {
+        x86_64: {
+          title: 'zsh — macOS x86_64 (Intel)',
+          note: '<code>build.rs</code> links XQuartz (<code>/opt/X11/lib</code>) and Intel Homebrew (<code>/usr/local/lib</code>) automatically. Log out &amp; back in once after installing XQuartz so <code>$DISPLAY</code> is configured.',
+          code: `<span class="cm"># 1. Install Xcode CLI tools, XQuartz &amp; font libraries</span>
+<span class="kw">xcode-select</span> --install
+<span class="kw">brew install</span> --cask xquartz
+<span class="kw">brew install</span> fontconfig freetype
+
+<span class="cm"># 2. Install Rust (if needed)</span>
+<span class="kw">curl</span> --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+<span class="kw">source</span> "$HOME/.cargo/env"
+
+<span class="cm"># 3. Clone, build for Intel Mac &amp; install</span>
+<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git &amp;&amp; <span class="kw">cd</span> crisp
+<span class="kw">rustup target add</span> x86_64-apple-darwin
+<span class="kw">cargo build</span> --release --target x86_64-apple-darwin
+<span class="kw">sudo install</span> -m 755 target/x86_64-apple-darwin/release/crisp /usr/local/bin/crisp
+
+<span class="cm"># 4. Start XQuartz once &amp; launch Crisp</span>
+<span class="kw">open</span> -a XQuartz &amp;&amp; <span class="st">crisp</span> report.pdf`
+        },
+        arm64: {
+          title: 'zsh — macOS ARM64 (Apple Silicon)',
+          note: '<code>build.rs</code> links XQuartz (<code>/opt/X11/lib</code>) and Apple Silicon Homebrew (<code>/opt/homebrew/lib</code>) automatically. Log out &amp; back in once after installing XQuartz so <code>$DISPLAY</code> is configured.',
+          code: `<span class="cm"># 1. Install Xcode CLI tools, XQuartz &amp; font libraries</span>
+<span class="kw">xcode-select</span> --install
+<span class="kw">brew install</span> --cask xquartz
+<span class="kw">brew install</span> fontconfig freetype
+
+<span class="cm"># 2. Install Rust (if needed)</span>
+<span class="kw">curl</span> --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+<span class="kw">source</span> "$HOME/.cargo/env"
+
+<span class="cm"># 3. Clone, build for Apple Silicon (M1–M4) &amp; install</span>
+<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git &amp;&amp; <span class="kw">cd</span> crisp
+<span class="kw">rustup target add</span> aarch64-apple-darwin
+<span class="kw">cargo build</span> --release --target aarch64-apple-darwin
+<span class="kw">sudo install</span> -m 755 target/aarch64-apple-darwin/release/crisp /usr/local/bin/crisp
+
+<span class="cm"># 4. Start XQuartz once &amp; launch Crisp</span>
+<span class="kw">open</span> -a XQuartz &amp;&amp; <span class="st">crisp</span> report.pdf`
+        }
+      },
+      windows: {
+        x86_64: {
+          title: 'PowerShell + WSL2 — Windows x86_64',
+          note: 'Crisp uses X11/Xft; <strong>WSLg</strong> (built into Windows 11 &amp; updated Windows 10) renders Crisp natively on your Windows desktop with no extra X server. Run <code>wsl --update</code> if windows do not appear.',
+          code: `<span class="cm"># 1. In PowerShell (Admin) — install WSL2 + Ubuntu</span>
+<span class="kw">wsl</span> --install -d Ubuntu
+
+<span class="cm"># 2. Inside Ubuntu (WSL2) — install deps &amp; Rust</span>
+<span class="kw">sudo apt-get update</span>
+<span class="kw">sudo apt-get install</span> -y build-essential curl git libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev
+<span class="kw">curl</span> --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+<span class="kw">source</span> "$HOME/.cargo/env"
+
+<span class="cm"># 3. Clone, build (x86_64) &amp; install</span>
+<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git &amp;&amp; <span class="kw">cd</span> crisp
+<span class="kw">cargo build</span> --release
+<span class="kw">sudo install</span> -m 755 target/release/crisp /usr/local/bin/crisp
+
+<span class="cm"># 4. Launch from WSL2 (or any Windows path via /mnt/c/...)</span>
+<span class="st">crisp</span> /mnt/c/Users/$USER/Downloads/report.pdf`
+        },
+        arm64: {
+          title: 'PowerShell + WSL2 — Windows ARM64',
+          note: 'On Snapdragon / Windows on ARM64 PCs, WSL2 Ubuntu runs native <code>aarch64</code> Linux binaries and <strong>WSLg</strong> renders crisp native windows directly on your desktop.',
+          code: `<span class="cm"># 1. In PowerShell (Admin) — install WSL2 + ARM64 Ubuntu</span>
+<span class="kw">wsl</span> --install -d Ubuntu
+
+<span class="cm"># 2. Inside Ubuntu (WSL2 ARM64) — install deps &amp; Rust</span>
+<span class="kw">sudo apt-get update</span>
+<span class="kw">sudo apt-get install</span> -y build-essential curl git libx11-dev libxft-dev libfontconfig1-dev zlib1g-dev
+<span class="kw">curl</span> --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+<span class="kw">source</span> "$HOME/.cargo/env"
+
+<span class="cm"># 3. Clone, build natively for aarch64 &amp; install</span>
+<span class="kw">git clone</span> https://github.com/chetanchet/crisp.git &amp;&amp; <span class="kw">cd</span> crisp
+<span class="kw">cargo build</span> --release --target aarch64-unknown-linux-gnu
+<span class="kw">sudo install</span> -m 755 target/aarch64-unknown-linux-gnu/release/crisp /usr/local/bin/crisp
+
+<span class="cm"># 4. Launch from WSL2 (or any Windows path via /mnt/c/...)</span>
+<span class="st">crisp</span> /mnt/c/Users/$USER/Downloads/report.pdf`
+        }
+      }
+    };
+
+    let currentOs = 'linux';
+    let currentArch = 'x86_64';
+    const termTitle = document.getElementById('term-title');
+    const codeBlock = document.getElementById('code-block');
+    const installNote = document.getElementById('install-note');
+
+    function renderInstall() {
+      const r = installRecipes[currentOs][currentArch];
+      termTitle.textContent = r.title;
+      codeBlock.innerHTML = r.code;
+      installNote.innerHTML = r.note;
+    }
+
+    document.querySelectorAll('.os-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.os-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentOs = btn.dataset.os;
+        renderInstall();
+      });
+    });
+
+    document.querySelectorAll('.arch-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.arch-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentArch = btn.dataset.arch;
+        renderInstall();
+      });
+    });
+
+    renderInstall();
+
     const copyBtn = document.getElementById('copy-btn');
     copyBtn.addEventListener('click', () => {
-      const raw = document.getElementById('code-block').innerText;
+      const raw = codeBlock.innerText;
       navigator.clipboard.writeText(raw).then(() => {
         copyBtn.textContent = 'Copied!';
         setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
