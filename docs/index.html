@@ -522,8 +522,67 @@
     footer a { color: var(--ink-2); text-decoration: none; }
     footer a:hover { color: var(--ink); }
 
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .platform-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+      font-family: inherit;
+    }
+    .platform-card:hover {
+      border-color: #C7C3B9;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(21,24,28,0.06);
+    }
+    .platform-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 8px 20px rgba(29,78,216,0.08);
+    }
+    .platform-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .platform-card strong { font-size: 15px; color: var(--ink); }
+    .platform-arch {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .platform-card p {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.45;
+      margin: 0;
+    }
+    .stack-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .cli-row {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+
     @media (max-width: 900px) {
       .format-grid { grid-template-columns: repeat(2, 1fr); }
+      .platform-grid { grid-template-columns: 1fr; }
       .split { grid-template-columns: 1fr; }
       .metrics-strip { grid-template-columns: repeat(2, 1fr); }
     }
@@ -549,7 +608,7 @@
       <nav class="nav-links">
         <a href="#formats" class="hide-sm">Formats</a>
         <a href="#benchmarks" class="hide-sm">Benchmarks</a>
-        <a href="#start" class="hide-sm">Quick Start</a>
+        <a href="#install" class="hide-sm">Install</a>
         <a href="https://github.com/chetanchet/crisp" class="btn btn-primary btn-sm">View on GitHub →</a>
       </nav>
     </div>
@@ -563,7 +622,7 @@
           Crisp is a native, pure-Rust document viewer built for the entire Microsoft 365 suite and PDF. Zero crates.io dependencies. No Electron. No LibreOffice subprocesses. Just one 687 KB binary.
         </p>
         <div class="cta-row">
-          <a href="#start" class="btn btn-primary">Build from Source</a>
+          <a href="#install" class="btn btn-primary">Install Crisp</a>
           <a href="https://github.com/chetanchet/crisp" class="btn btn-secondary">GitHub Repository</a>
         </div>
 
@@ -713,12 +772,37 @@
       </div>
     </section>
 
-    <section class="block" id="start">
+    <section class="block" id="install">
+      <div id="start"></div>
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">Install &amp; Quick Start</div>
-          <h2>Runs on Linux, macOS &amp; Windows.</h2>
-          <p>Choose your OS and architecture below. Only standard system libraries are linked: <code>libX11</code>, <code>libXft</code>, <code>libfontconfig</code>, and <code>libz</code>.</p>
+          <div class="section-kicker">Installation</div>
+          <h2>Install on Linux, macOS &amp; Windows.</h2>
+          <p>Native builds for <strong>x86_64</strong> and <strong>ARM64</strong>. Zero crates.io dependencies — only standard system libraries (<code>libX11</code>, <code>libXft</code>, <code>libfontconfig</code>, <code>libz</code>).</p>
+        </div>
+
+        <div class="platform-grid" aria-label="Supported platforms">
+          <button type="button" class="platform-card active" data-os="linux">
+            <div class="platform-card-top">
+              <strong>Linux</strong>
+              <span class="platform-arch">x86_64 · ARM64</span>
+            </div>
+            <p>Native binary on Debian, Ubuntu, Fedora, Arch &amp; Alpine. Also runs on Raspberry Pi OS 64-bit &amp; AWS Graviton.</p>
+          </button>
+          <button type="button" class="platform-card" data-os="macos">
+            <div class="platform-card-top">
+              <strong>macOS</strong>
+              <span class="platform-arch">Intel · Apple Silicon</span>
+            </div>
+            <p>Native binary linked against XQuartz &amp; Homebrew. <code>build.rs</code> picks <code>/opt/homebrew</code> or <code>/usr/local</code> automatically.</p>
+          </button>
+          <button type="button" class="platform-card" data-os="windows">
+            <div class="platform-card-top">
+              <strong>Windows</strong>
+              <span class="platform-arch">x86_64 · ARM64</span>
+            </div>
+            <p>Runs via <strong>WSL2 + Ubuntu</strong>. Built-in <strong>WSLg</strong> displays crisp native GUI windows with no extra X server needed.</p>
+          </button>
         </div>
 
         <div class="split">
@@ -745,16 +829,27 @@
             <p class="install-note" id="install-note"></p>
           </div>
 
-          <div class="shortcut-card">
-            <h3>Keyboard Shortcuts</h3>
-            <div class="sc-row"><span>Open file prompt</span><kbd>Ctrl + O</kbd></div>
-            <div class="sc-row"><span>Find in document</span><kbd>Ctrl + F</kbd></div>
-            <div class="sc-row"><span>Toggle Light / Dark</span><kbd>Ctrl + D</kbd></div>
-            <div class="sc-row"><span>Toggle sidebar</span><kbd>Ctrl + B</kbd></div>
-            <div class="sc-row"><span>Close active tab</span><kbd>Ctrl + W</kbd></div>
-            <div class="sc-row"><span>Zoom in / out / reset</span><kbd>Ctrl + + / − / 0</kbd></div>
-            <div class="sc-row"><span>Next / prev slide or scroll</span><kbd>↑ ↓ ← →</kbd></div>
-            <div class="sc-row"><span>Quit</span><kbd>Ctrl + Q</kbd></div>
+          <div class="stack-cards">
+            <div class="shortcut-card">
+              <h3>Headless CLI Mode</h3>
+              <div class="sc-row"><span class="cli-row">crisp --inspect file.pdf</span><span>Metadata</span></div>
+              <div class="sc-row"><span class="cli-row">crisp --text memo.doc</span><span>Plain text</span></div>
+              <div class="sc-row"><span class="cli-row">crisp --csv model.xlsx</span><span>Export CSV</span></div>
+              <div class="sc-row"><span class="cli-row">crisp --bench samples/*</span><span>Speed &amp; RSS</span></div>
+              <div class="sc-row"><span class="cli-row">crisp --formats</span><span>List formats</span></div>
+            </div>
+
+            <div class="shortcut-card">
+              <h3>Keyboard Shortcuts</h3>
+              <div class="sc-row"><span>Open file prompt</span><kbd>Ctrl + O</kbd></div>
+              <div class="sc-row"><span>Find in document</span><kbd>Ctrl + F</kbd></div>
+              <div class="sc-row"><span>Toggle Light / Dark</span><kbd>Ctrl + D</kbd></div>
+              <div class="sc-row"><span>Toggle sidebar</span><kbd>Ctrl + B</kbd></div>
+              <div class="sc-row"><span>Close active tab</span><kbd>Ctrl + W</kbd></div>
+              <div class="sc-row"><span>Zoom in / out / reset</span><kbd>Ctrl + + / − / 0</kbd></div>
+              <div class="sc-row"><span>Next / prev slide or scroll</span><kbd>↑ ↓ ← →</kbd></div>
+              <div class="sc-row"><span>Quit</span><kbd>Ctrl + Q</kbd></div>
+            </div>
           </div>
         </div>
       </div>
@@ -898,7 +993,10 @@
 <span class="kw">sudo install</span> -m 755 target/release/crisp /usr/local/bin/crisp
 
 <span class="cm"># 4. Launch from WSL2 (or any Windows path via /mnt/c/...)</span>
-<span class="st">crisp</span> /mnt/c/Users/$USER/Downloads/report.pdf`
+<span class="st">crisp</span> /mnt/c/Users/$USER/Downloads/report.pdf
+
+<span class="cm"># 5. Optional PowerShell $PROFILE helper to run: crisp C:\\path\\file.pdf</span>
+<span class="kw">function</span> crisp { $m = $args | % { if (Test-Path $_) { wsl wslpath -u (Resolve-Path $_).Path } else { $_ } }; wsl crisp @m }`
         },
         arm64: {
           title: 'PowerShell + WSL2 — Windows ARM64',
@@ -914,11 +1012,15 @@
 
 <span class="cm"># 3. Clone, build natively for aarch64 &amp; install</span>
 <span class="kw">git clone</span> https://github.com/chetanchet/crisp.git &amp;&amp; <span class="kw">cd</span> crisp
+<span class="kw">rustup target add</span> aarch64-unknown-linux-gnu
 <span class="kw">cargo build</span> --release --target aarch64-unknown-linux-gnu
 <span class="kw">sudo install</span> -m 755 target/aarch64-unknown-linux-gnu/release/crisp /usr/local/bin/crisp
 
 <span class="cm"># 4. Launch from WSL2 (or any Windows path via /mnt/c/...)</span>
-<span class="st">crisp</span> /mnt/c/Users/$USER/Downloads/report.pdf`
+<span class="st">crisp</span> /mnt/c/Users/$USER/Downloads/report.pdf
+
+<span class="cm"># 5. Optional PowerShell $PROFILE helper to run: crisp C:\\path\\file.pdf</span>
+<span class="kw">function</span> crisp { $m = $args | % { if (Test-Path $_) { wsl wslpath -u (Resolve-Path $_).Path } else { $_ } }; wsl crisp @m }`
         }
       }
     };
@@ -929,6 +1031,13 @@
     const codeBlock = document.getElementById('code-block');
     const installNote = document.getElementById('install-note');
 
+    function selectOs(os) {
+      currentOs = os;
+      document.querySelectorAll('.os-tab').forEach(b => b.classList.toggle('active', b.dataset.os === os));
+      document.querySelectorAll('.platform-card').forEach(c => c.classList.toggle('active', c.dataset.os === os));
+      renderInstall();
+    }
+
     function renderInstall() {
       const r = installRecipes[currentOs][currentArch];
       termTitle.textContent = r.title;
@@ -936,13 +1045,8 @@
       installNote.innerHTML = r.note;
     }
 
-    document.querySelectorAll('.os-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.os-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentOs = btn.dataset.os;
-        renderInstall();
-      });
+    document.querySelectorAll('.os-tab, .platform-card').forEach(el => {
+      el.addEventListener('click', () => selectOs(el.dataset.os));
     });
 
     document.querySelectorAll('.arch-tab').forEach(btn => {
